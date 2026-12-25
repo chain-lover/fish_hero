@@ -1,0 +1,7 @@
+이 폴더에 이미지를 넣으세요.
+파일명: 01-1.png, 01-2.png ... 01-30.png
+02-1.png ... 09-30.png
+지원: png, webp, jpg, jpeg, gif, avif
+번호가 비어 있어도 됩니다.
+index.html을 열면 표시됩니다.
+캐릭터 이름은 index.html의 names 배열에서 한 번만 변경하세요.
