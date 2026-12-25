@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>캐릭터 갤러리</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10131e;color:#edf3ff;font-family:system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:48px 20px}h1{font-size:clamp(30px,5vw,48px);margin:0 0 8px}header{margin-bottom:32px}header p{color:#a7b6ce}details{border:1px solid #303b50;background:#191f30;border-radius:14px;margin:12px 0;overflow:hidden}summary{cursor:pointer;list-style:none;padding:19px 22px;display:flex;align-items:center;gap:16px;font-size:20px;font-weight:650}summary::-webkit-details-marker{display:none}summary:after{content:"＋";margin-left:auto;color:#a9cfff}details[open] summary:after{content:"−"}summary span{font-size:13px;color:#9bb8df}.gallery{padding:16px 20px 22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:12px}.gallery img{display:block;width:100%;height:auto;border-radius:9px;background:#10131e}.empty{color:#a7b6ce;font-size:14px}
+.gallery img{cursor:zoom-in}#viewer{border:0;padding:0;background:transparent;color:white;max-width:96vw;max-height:96vh;overflow:visible}#viewer::backdrop{background:rgba(0,0,0,.88)}#viewer img{display:block;max-width:90vw;max-height:85vh;object-fit:contain;margin:auto}#viewer button{border:1px solid #68758a;background:#20283b;color:white;border-radius:8px;padding:9px 15px;cursor:pointer;font-size:18px}#viewer .controls{display:flex;justify-content:center;gap:12px;margin-top:10px}#viewer .close{position:absolute;right:0;top:-44px}#viewer .controls button:disabled{opacity:.35;cursor:default}
+</style></head><body><main><header><h1>CHARACTER GALLERY</h1><p>캐릭터를 선택해 이미지를 감상하세요</p></header><section id="list"></section></main>
+<dialog id="viewer" aria-label="이미지 확대"><button class="close" aria-label="닫기">×</button><img id="large" alt="확대 이미지"><div class="controls"><button id="prev" aria-label="이전 이미지">‹</button><button id="next" aria-label="다음 이미지">›</button></div></dialog>
+<script>
+const viewer=document.getElementById('viewer'), large=document.getElementById('large');
+let current=0, items=[];
+function showImage(i){if(i<0||i>=items.length)return;current=i;large.src=items[i].src;large.alt=items[i].alt;document.getElementById('prev').disabled=i===0;document.getElementById('next').disabled=i===items.length-1;}
+viewer.querySelector('.close').onclick=()=>viewer.close();
+document.getElementById('prev').onclick=()=>showImage(current-1);
+document.getElementById('next').onclick=()=>showImage(current+1);
+viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+viewer.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')showImage(current-1);if(e.key==='ArrowRight')showImage(current+1)});
+
+// 이 이름만 바꾸면 캐릭터 이름이 변경됩니다.
+const names=['아리안','벨카','실피아','라피스','이벨','벨미아','네메시스','루카스','미카엘','기타'];
+// 각 캐릭터당 01-1 ~ 01-30, 02-1 ~ 02-30 ... 이미지 자동 확인
+const slots=30, formats=['webp','png','jpg','jpeg','gif','avif'];
+const list=document.getElementById('list');
+names.forEach((name,i)=>{
+ const id=String(i+1).padStart(2,'0'), d=document.createElement('details'), s=document.createElement('summary'), num=document.createElement('span'), label=document.createElement('b'), g=document.createElement('div');
+ num.textContent=id;label.textContent=name;s.append(num,label);g.className='gallery';d.append(s,g);list.append(d);
+ let loaded=false;
+ d.addEventListener('toggle',()=>{if(!d.open||loaded)return;loaded=true;
+ const empty=document.createElement('p');empty.className='empty';empty.textContent='등록된 이미지가 없습니다.';g.append(empty);
+ let found=0;
+ for(let n=1;n<=slots;n++){
+ const img=document.createElement('img');img.alt=name+' 이미지 '+n;img.hidden=true;img.style.display='none';g.append(img);let f=0;
+ img.tabIndex=0;img.setAttribute('role','button');const open=()=>{items=Array.from(g.querySelectorAll('img')).filter(x=>!x.hidden&&x.style.display!=='none');showImage(items.indexOf(img));viewer.showModal()};img.onclick=open;img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+ img.onload=()=>{img.hidden=false;img.style.display='block';found++;empty.remove()};
+ img.onerror=()=>{f++;if(f<formats.length)img.src=`my-images/${id}-${n}.${formats[f]}`;else img.remove()};
+ img.src=`my-images/${id}-${n}.${formats[0]}`;
+ }
+ });
+});
+</script></body></html>
